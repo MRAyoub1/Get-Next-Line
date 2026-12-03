@@ -1,51 +1,79 @@
-#include <stdio.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <fcntl.h>
 #include "get_next_line.h"
+
+char	*ft_strcpy(char *dst, const char *src)
+{
+	size_t	i;
+
+	i = 0;
+	while (src[i])
+	{
+		dst[i] = src[i];
+		i++;
+	}
+	dst[i] = '\0';
+	return (dst);
+}
+
+char *cat(char *buffer)
+{
+	char	new[BUFFER_SIZE + 1];
+	size_t	i;
+	ft_strcpy(new, ft_strchr(buffer, '\n') + 1);
+	return (ft_strdup(new));
+}
+
+char	*back_cut(char	*stash)
+{
+	char	new[BUFFER_SIZE + 1];
+	size_t	i;
+
+	i = 0;
+	while (*stash != '\n')
+	{
+		new[i] = *stash;
+		stash++;
+		i++;
+	}
+	new[i] = '\n';
+	new[i + 1] = '\0';
+	return(ft_strdup(new));
+}
 
 char *get_next_line(int fd)
 {
-	char *buffer;
-	char rr[BUFFER_SIZE];
-	static int i;
+	char		*buffer;
+	char		*tmp;
+	static char	*stash = NULL;
+	ssize_t	r;
 
-	buffer = malloc(sizeof(char) * 100);
-	i = 0;
-	while (i < 100 && read(fd, rr, 1) != EOF && (char)rr[0] != '\n')
+	buffer = malloc(sizeof(char) * BUFFER_SIZE + 1);
+	if (!buffer)
+		return (NULL);
+	r = read(fd, buffer, BUFFER_SIZE);
+	if (r == 0)
 	{
-		buffer[i] = (char)rr[0];
-		i++;
+		return (back_cut(stash));
 	}
-
+	while (r > 0)
+	{
+		buffer[r] = '\0';
+		if (ft_strchr(buffer, '\n') != NULL)
+		{
+			tmp = stash;
+			stash = cat(buffer);
+			if (!buffer)
+				return (NULL);
+			return (ft_strjoin(tmp, back_cut(buffer)));		
+		}
+		if (!stash)
+			stash = ft_strdup(buffer);
+		else
+			stash = ft_strjoin(stash, buffer);
+		r = read(fd, buffer, BUFFER_SIZE);
+	}
+	if (r < 0)
+	{
+		return (NULL);
+	}
 	return (buffer);
 }
-
-int main()
-{
-	int fd;
-	char *buffer;
-
-	fd = open("txt.txt", O_RDONLY);
-	if (fd == -1)
-		return (-1);
-	
-	buffer = get_next_line(fd);	
-	printf("\nbuffer[] : %s",buffer);
-	buffer = get_next_line(fd);	
-	printf("\nbuffer[] : %s",buffer);
-	buffer = get_next_line(fd);	
-	printf("\nbuffer[] : %s",buffer);
-	
-	close(fd);
-	free(buffer);
-	
-	return (0);
-}
-
-
-//algo 
-//get the fd
-//loop & stop in '\n' || EOF
-//store the result
-//return the result
