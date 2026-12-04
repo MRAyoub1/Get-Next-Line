@@ -1,19 +1,29 @@
-#ifndef BUFFER_SIZE
-# define BUFFER_SIZE 5
-#endif
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.h                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: abghiel <abghiel@student.1337.ma>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/04 16:47:42 by abghiel           #+#    #+#             */
+/*   Updated: 2026/12/04 19:05:36 by abghiel          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+#ifndef GET_NEXT_LINE_H
+# define GET_NEXT_LINE_H
 
-#ifndef GNL_H
-# define GNL_H
+# ifndef BUFFER_SIZE
+#  define BUFFER_SIZE 5
+# endif
 
-#include <stdio.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <stdlib.h>
+# include <stdio.h>
+# include <unistd.h>
+# include <fcntl.h>
+# include <stdlib.h>
 
-int ft_strlen(char *str);
-char *ft_strchr(char *str, char c);
-char *ft_strdup(char *str);
-char *ft_strjoin(char *s1, char *s2);
-char    *get_next_line(int fd);
+size_t	ft_strlen(char *str);
+char	*ft_strdup(char *str);
+char	*ft_strchr(char *str, char c);
+char	*get_next_line(int fd);
 
 #endif

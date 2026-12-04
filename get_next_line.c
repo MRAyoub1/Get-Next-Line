@@ -1,79 +1,79 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: abghiel <abghiel@student.1337.ma>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/04 17:09:23 by abghiel           #+#    #+#             */
+/*   Updated: 2026/12/04 20:13:10 by abghiel          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "get_next_line.h"
 
-char	*ft_strcpy(char *dst, const char *src)
+void	back_cut(char **str)
 {
-	size_t	i;
+	int	i;
 
 	i = 0;
-	while (src[i])
+	while ((*str)[i])
 	{
-		dst[i] = src[i];
+		if ((*str)[i] == '\n')
+			break ;
 		i++;
 	}
-	dst[i] = '\0';
-	return (dst);
+	(*str)[i] = '\0';
 }
 
-char *cat(char *buffer)
+char	*ft_strjoin(char *s1, char *s2)
 {
-	char	new[BUFFER_SIZE + 1];
 	size_t	i;
-	ft_strcpy(new, ft_strchr(buffer, '\n') + 1);
-	return (ft_strdup(new));
-}
+	size_t	len_s1;
+	size_t	len_s2;
+	char	*p;
 
-char	*back_cut(char	*stash)
-{
-	char	new[BUFFER_SIZE + 1];
-	size_t	i;
-
+	if (!s1)
+		return (ft_strdup(s2));
+	if (!s2)
+		return (ft_strdup(s1));
+	len_s1 = ft_strlen(s1);
+	len_s2 = ft_strlen(s2);
+	p = malloc(sizeof(char) * (len_s1 + len_s2 + 1));
+	if (!p)
+		return (NULL);
 	i = 0;
-	while (*stash != '\n')
+	while (s1[i++])
+		p[i] = s1[i];
+	while (*s2)
 	{
-		new[i] = *stash;
-		stash++;
-		i++;
+		p[i++] = *s2;
+		s2++;
 	}
-	new[i] = '\n';
-	new[i + 1] = '\0';
-	return(ft_strdup(new));
+	p[i] = '\0';
+	return (ft_strdup(p));
 }
 
-char *get_next_line(int fd)
+char	*get_next_line(int fd)
 {
-	char		*buffer;
-	char		*tmp;
 	static char	*stash = NULL;
-	ssize_t	r;
+	char		*buffer;
+	int			r;
 
 	buffer = malloc(sizeof(char) * BUFFER_SIZE + 1);
-	if (!buffer)
-		return (NULL);
 	r = read(fd, buffer, BUFFER_SIZE);
-	if (r == 0)
-	{
-		return (back_cut(stash));
-	}
 	while (r > 0)
 	{
-		buffer[r] = '\0';
 		if (ft_strchr(buffer, '\n') != NULL)
 		{
-			tmp = stash;
-			stash = cat(buffer);
-			if (!buffer)
-				return (NULL);
-			return (ft_strjoin(tmp, back_cut(buffer)));		
-		}
-		if (!stash)
-			stash = ft_strdup(buffer);
-		else
 			stash = ft_strjoin(stash, buffer);
+			back_cut(&buffer);
+			char *tmp = ft_strjoin(stash, buffer);
+			printf("1%s1", tmp);
+			return (tmp);
+		}
+		stash = ft_strjoin(stash, buffer);
 		r = read(fd, buffer, BUFFER_SIZE);
 	}
-	if (r < 0)
-	{
-		return (NULL);
-	}
-	return (buffer);
+	return (NULL);
 }

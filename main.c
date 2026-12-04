@@ -1,30 +1,19 @@
 #include "get_next_line.h"
 
-int main()
+int	main(void)
 {
-	int fd;
-	char *buffer;
+	int		fd;
+	char	*p;
 
+	p = malloc(sizeof(char) * 100);
+	if (!p)
+		return (1);
 	fd = open("txt.txt", O_RDONLY);
-	if (fd < 0)
-		return (0);
-	
-	buffer = get_next_line(fd);	
-	printf("r1 = %s",buffer);
-	buffer = get_next_line(fd);	
-	printf("r2 = %s",buffer);
-	buffer = get_next_line(fd);	
-	printf("r3 = %s",buffer);
-	buffer = get_next_line(fd);	
-	printf("r3 = %s",buffer);
-	buffer = get_next_line(fd);	
-	printf("r3 = %s",buffer);
-	buffer = get_next_line(fd);	
-	printf("r3 = %s",buffer);
-	
+	if (fd == -1)
+		return (1);
+	printf("%s\n", get_next_line(fd));
+	printf("%s\n", get_next_line(fd));
 	close(fd);
-	free(buffer);
-	
+	free(p);
 	return (0);
 }
-
