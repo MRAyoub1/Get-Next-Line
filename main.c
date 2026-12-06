@@ -4,6 +4,7 @@ int	main(void)
 {
 	int		fd;
 	char	*p;
+	int 	i;
 
 	p = malloc(sizeof(char) * 100);
 	if (!p)
@@ -11,9 +12,14 @@ int	main(void)
 	fd = open("txt.txt", O_RDONLY);
 	if (fd == -1)
 		return (1);
-	printf("%s\n", get_next_line(fd));
-	printf("%s\n", get_next_line(fd));
+	i = 0;
+	while (i < 1)
+	{
+		p = get_next_line(fd);
+		printf("%s", p);
+		i++;
+		free(p);
+	}
 	close(fd);
-	free(p);
 	return (0);
 }

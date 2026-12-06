@@ -23,7 +23,7 @@ void	back_cut(char **str)
 			break ;
 		i++;
 	}
-	(*str)[i] = '\0';
+	(*str)[i + 1] = '\0';
 }
 
 char	*ft_strjoin(char *s1, char *s2)
@@ -43,37 +43,73 @@ char	*ft_strjoin(char *s1, char *s2)
 	if (!p)
 		return (NULL);
 	i = 0;
-	while (s1[i++])
-		p[i] = s1[i];
+	while (p[i] = s1[i])
+		i++;
 	while (*s2)
 	{
 		p[i++] = *s2;
 		s2++;
 	}
 	p[i] = '\0';
+	return (p);
+}
+
+char	*front_cut(char *p)
+{
+	while (*p != '\n')
+		p++;
+	p++;
 	return (ft_strdup(p));
+}
+
+void	free_all(char **buffer, char **stash, char **tmp)
+{
+	if (buffer)
+		free(*buffer);
+	if (stash)
+	{
+		free(*stash);
+		*stash = NULL;
+	}
+	if (tmp)
+		free(*tmp);
 }
 
 char	*get_next_line(int fd)
 {
 	static char	*stash = NULL;
 	char		*buffer;
+	char		*tmp;
 	int			r;
 
 	buffer = malloc(sizeof(char) * BUFFER_SIZE + 1);
 	r = read(fd, buffer, BUFFER_SIZE);
+	
+	if (r == 0 && stash)
+	{
+		tmp = stash;
+		stash = NULL;
+		return (tmp);
+	}
 	while (r > 0)
 	{
+		buffer[BUFFER_SIZE] = '\0';
 		if (ft_strchr(buffer, '\n') != NULL)
 		{
-			stash = ft_strjoin(stash, buffer);
+			tmp = stash;
+			free(stash);
+			stash = front_cut(buffer);
 			back_cut(&buffer);
-			char *tmp = ft_strjoin(stash, buffer);
-			printf("1%s1", tmp);
+			tmp = ft_strjoin(tmp, buffer);
 			return (tmp);
 		}
-		stash = ft_strjoin(stash, buffer);
+		tmp = stash;
+		free_all(NULL, &stash, NULL);
+		stash = ft_strjoin(tmp, buffer);
+		if (!stash)
+			break;
 		r = read(fd, buffer, BUFFER_SIZE);
 	}
+	free_all(&buffer, &stash , &tmp);
 	return (NULL);
 }

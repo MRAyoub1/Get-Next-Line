@@ -1,6 +1,1 @@
-line1
-minecraft
-
-true
-fasle
-x
+He
